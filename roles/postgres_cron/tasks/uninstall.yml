@@ -1,0 +1,12 @@
+---
+- name: Stop and remove PostgreSQL container
+  community.docker.docker_container:
+    name: "{{ postgres_container_name }}"
+    state: absent
+  tags: [postgres_cron_uninstall]
+
+- name: Remove env file
+  file:
+    path: /opt/postgres.env
+    state: absent
+  tags: [postgres_cron_uninstall]

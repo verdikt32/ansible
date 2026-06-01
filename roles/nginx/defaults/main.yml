@@ -1,0 +1,19 @@
+#SPDX-License-Identifier: MIT-0
+---
+# defaults file for nginx
+
+nginx_state: present
+
+nginx_container_name: nginx
+nginx_image: nginx:latest
+
+nginx_host_port: 80
+nginx_container_port: 80
+
+nginx_conf_path: /opt/nginx/nginx.conf
+
+nginx_worker_processes: auto
+nginx_worker_connections: 1024
+
+nginx_server_name: localhost
+nginx_root: /usr/share/nginx/html

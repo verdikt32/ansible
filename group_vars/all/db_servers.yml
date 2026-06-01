@@ -1,0 +1,3 @@
+postgres_user: postgres
+postgres_db: postgres
+postgres_password: "{{ postgres_password }}"

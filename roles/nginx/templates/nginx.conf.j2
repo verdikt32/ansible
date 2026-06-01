@@ -1,0 +1,18 @@
+worker_processes {{ nginx_worker_processes }};
+
+events {
+    worker_connections {{ nginx_worker_connections }};
+}
+
+http {
+    server {
+        listen {{ nginx_container_port }};
+
+        server_name {{ nginx_server_name }};
+
+        location / {
+            root {{ nginx_root }};
+            index index.html;
+        }
+    }
+}

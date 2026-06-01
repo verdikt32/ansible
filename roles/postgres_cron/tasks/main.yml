@@ -1,0 +1,9 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for postgres_cron
+
+- import_tasks: install.yml
+  tags: [postgres_cron_install]
+
+- import_tasks: uninstall.yml
+  tags: [postgres_cron_uninstall]

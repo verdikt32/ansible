@@ -1,0 +1,4 @@
+postgres_enable_pgcron: true
+postgres_user: postgres
+postgres_db: postgres
+postgres_password: "{{ postgres_password }}"

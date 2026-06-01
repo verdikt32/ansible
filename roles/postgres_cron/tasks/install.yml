@@ -1,0 +1,54 @@
+---
+- name: Create postgres env file
+  template:
+    src: env.j2
+    dest: /opt/postgres.env
+    mode: '0600'
+  tags: [postgres_cron_install]
+
+- name: Run PostgreSQL container
+  community.docker.docker_container:
+    name: "{{ postgres_container_name }}"
+    image: "{{ postgres_image }}"
+    state: started
+    restart_policy: always
+    ports:
+      - "{{ postgres_port }}:5432"
+    env_file: /opt/postgres.env
+  tags: [postgres_cron_install]
+
+- name: Install pg_cron inside container
+  community.docker.docker_container_exec:
+    container: "{{ postgres_container_name }}"
+    command: >
+      bash -c "apt-get update &&
+      apt-get install -y postgresql-contrib &&
+      apt-get install -y postgresql-16-cron || true"
+  when: postgres_enable_pgcron
+  tags: [postgres_cron_install]
+
+- name: Enable pg_cron in postgresql.conf
+  community.docker.docker_container_exec:
+    container: "{{ postgres_container_name }}"
+    command: >
+      bash -c "echo \"shared_preload_libraries = 'pg_cron'\" >>
+      /var/lib/postgresql/data/postgresql.conf"
+  when: postgres_enable_pgcron
+  tags: [postgres_cron_install]
+
+- name: Restart PostgreSQL container
+  community.docker.docker_container:
+    name: "{{ postgres_container_name }}"
+    state: started
+    restart: true
+  when: postgres_enable_pgcron
+  tags: [postgres_cron_install]
+
+- name: Create pg_cron extension
+  community.docker.docker_container_exec:
+    container: "{{ postgres_container_name }}"
+    command: >
+      psql -U {{ postgres_user }} -d {{ postgres_db }}
+      -c "CREATE EXTENSION IF NOT EXISTS pg_cron;"
+  when: postgres_enable_pgcron
+  tags: [postgres_cron_install]

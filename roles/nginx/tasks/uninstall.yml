@@ -1,0 +1,12 @@
+---
+- name: Stop and remove nginx container
+  community.docker.docker_container:
+    name: "{{ nginx_container_name }}"
+    state: absent
+  tags: [nginx_uninstall]
+
+- name: Remove nginx config
+  file:
+    path: "{{ nginx_conf_path }}"
+    state: absent
+  tags: [nginx_uninstall]

@@ -1,0 +1,48 @@
+---
+- name: Install required system packages
+  apt:
+    name:
+      - apt-transport-https
+      - ca-certificates
+      - curl
+      - software-properties-common
+      - gnupg
+    state: present
+    update_cache: yes
+  tags: [docker_install]
+
+- name: Add Docker GPG key
+  apt_key:
+    url: https://download.docker.com/linux/ubuntu/gpg
+    state: present
+  tags: [docker_install]
+
+- name: Add Docker repository
+  apt_repository:
+    repo: deb [arch=arm64] https://download.docker.com/linux/ubuntu {{ ansible_facts["distribution_release"] }} stable
+    state: present
+  tags: [docker_install]
+
+- name: Install Docker packages
+  apt:
+    name:
+      - docker-ce
+      - docker-ce-cli
+      - containerd.io
+    state: latest
+    update_cache: yes
+  tags: [docker_install]
+
+- name: Add user to docker group
+  user:
+    name: "{{ ansible_user }}"
+    groups: docker
+    append: yes
+  tags: [docker_install]
+
+- name: Enable and start Docker service 
+  systemd:
+    name: docker
+    enabled: yes
+    state: started
+  tags: [docker_install]

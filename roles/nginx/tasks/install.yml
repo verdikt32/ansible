@@ -1,0 +1,25 @@
+---
+- name: Create nginx config directory
+  file:
+    path: /opt/nginx
+    state: directory
+    mode: '0755'
+  tags: [nginx_install]
+
+- name: Render nginx config from template
+  template:
+    src: nginx.conf.j2
+    dest: "{{ nginx_conf_path }}"
+  tags: [nginx_install]
+
+- name: Run nginx container
+  community.docker.docker_container:
+    name: "{{ nginx_container_name }}"
+    image: "{{ nginx_image }}"
+    state: started
+    restart_policy: always
+    ports:
+      - "{{ nginx_host_port }}:{{ nginx_container_port }}"
+    volumes:
+      - "{{ nginx_conf_path }}:/etc/nginx/nginx.conf:ro"
+  tags: [nginx_install]
